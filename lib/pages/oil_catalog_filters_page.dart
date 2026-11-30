@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:oil_gid/core/api/app_api.dart';
 import 'package:oil_gid/features/oils/data/datasources/oil_api.dart';
 import 'package:oil_gid/features/oils/presentation/widgets/country_flag.dart';
+import 'package:oil_gid/pages/oil_catalog_facets_merge.dart';
 import 'package:oil_gid/themes/app_colors.dart';
 
 class OilCatalogFiltersPage extends StatefulWidget {
@@ -163,46 +164,23 @@ class _OilCatalogFiltersPageState extends State<OilCatalogFiltersPage> {
             };
           }
         } else {
-          // Полная перезагрузка (выбор опции, поиск, сортировка): не
-          // затираем накопленные данные целиком, а сливаем свежий ответ
-          // с уже загруженным. Так дозагруженные через "Загрузить ещё"
-          // страницы не пропадают, а если сервер по какой-то причине не
-          // прислал часть фасетов (пустой/битый ответ), уже показанные
-          // группы и опции не исчезают из интерфейса.
-          final mergedItems = <String, List<CatalogFacetOption>>{};
-          result.facets.forEach((key, freshItems) {
-            if (isSearchChange && key == localFacetKey) {
-              // Текст поиска именно этого фасета изменился — накопленные
-              // ранее элементы относятся к другому запросу и не должны
-              // примешиваться, иначе список визуально не меняется при вводе.
-              mergedItems[key] = List<CatalogFacetOption>.from(freshItems);
-              return;
-            }
-            final previous = _facetAllItems[key] ?? const [];
-            if (previous.isEmpty) {
-              mergedItems[key] = List<CatalogFacetOption>.from(freshItems);
-              return;
-            }
-            // Сервер принудительно продвигает выбранные элементы на первую
-            // страницу — если просто ставить freshItems в начало списка,
-            // только что выбранная опция будет "прыгать" наверх. Поэтому
-            // сохраняем прежний порядок и только обновляем данные
-            // (count/selected) уже известных элементов по id.
-            final freshById = {for (final item in freshItems) item.id: item};
-            final merged = <CatalogFacetOption>[
-              for (final old in previous) freshById[old.id] ?? old,
-            ];
-            final previousIds = previous.map((e) => e.id).toSet();
-            merged.addAll(
-              freshItems.where((item) => !previousIds.contains(item.id)),
-            );
-            mergedItems[key] = merged;
-          });
-          _facetAllItems.forEach((key, value) {
-            mergedItems.putIfAbsent(key, () => value);
-          });
+          // Полная перезагрузка (выбор опции, поиск, сортировка): список
+          // каждого фасета приводится к свежему ответу (устаревшие элементы
+          // со старыми count убираются), но порядок уже показанных
+          // сохраняется. Дозагрузка через "Загрузить ещё" начинается заново.
+          final mergedItems = mergeFacetItems(
+            _facetAllItems,
+            result.facets,
+            resetKey: isSearchChange ? localFacetKey : null,
+          );
+          for (final key in result.facets.keys) {
+            _facetCurrentPages.remove(key);
+          }
 
-          final mergedMeta = <String, CatalogFacetMeta>{..._facetMeta};
+          final mergedMeta = <String, CatalogFacetMeta>{
+            for (final entry in _facetMeta.entries)
+              if (result.facets.containsKey(entry.key)) entry.key: entry.value,
+          };
           result.facetsMeta.forEach((key, freshMeta) {
             final loadedCount = mergedItems[key]?.length ?? 0;
             // Если после слияния уже загружено больше (или столько же),
