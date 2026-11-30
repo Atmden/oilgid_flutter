@@ -112,13 +112,13 @@ class _AboutState extends State<About> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   IconButton(
-                    icon: Icon(FontAwesomeIcons.instagram),
+                    icon: Icon(FontAwesomeIcons.instagram.data),
                     iconSize: 32,
                     onPressed: openInstagram,
                   ),
                   const SizedBox(width: 16),
                   IconButton(
-                    icon: Icon(FontAwesomeIcons.telegram),
+                    icon: Icon(FontAwesomeIcons.telegram.data),
                     iconSize: 32,
                     onPressed: openTelegram,
                   ),

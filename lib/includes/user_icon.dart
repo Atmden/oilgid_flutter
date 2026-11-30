@@ -12,7 +12,7 @@ class _UserIconState extends State<UserIcon> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      child: IconButton(onPressed: () => {}, icon: Icon(FontAwesomeIcons.user)),
+      child: IconButton(onPressed: () => {}, icon: Icon(FontAwesomeIcons.user.data)),
     );
   }
 }

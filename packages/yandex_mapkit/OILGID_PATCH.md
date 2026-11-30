@@ -26,3 +26,8 @@ Flutter возвращает `FlutterMethodNotImplemented` (NSObject), и при
 ## При обновлении плагина
 Перенести эту правку в новую версию или убрать `dependency_overrides` из pubspec.yaml,
 если апстрим её исправит.
+
+## compileSdk 36 (2026-11-30)
+В `android/build.gradle` `compileSdkVersion 35` → `36`: с Flutter 3.50 зависимость
+`flutter_plugin_android_lifecycle` требует компиляции против API 36, иначе
+`checkDebugAarMetadata` падает. При обновлении плагина проверить, что версия не ниже 36.

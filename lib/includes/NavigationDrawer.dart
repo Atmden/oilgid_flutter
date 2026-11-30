@@ -90,7 +90,7 @@ class _NavigationdrawerState extends State<Navigationdrawer> {
               ),
               Navigationitem(
                 title: AboutUsText,
-                icon: FontAwesomeIcons.circleQuestion,
+                icon: FontAwesomeIcons.circleQuestion.data,
                 onPressed: () => onItemPressed(context, index: 'about'),
               ),
             ],
