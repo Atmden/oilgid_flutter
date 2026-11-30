@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:markdown_widget/markdown_widget.dart';
+import 'package:oil_gid/includes/legacy_material.dart';
 import 'package:oil_gid/core/api/app_api.dart';
 import 'package:oil_gid/includes/main_app_bar.dart';
 import 'package:oil_gid/lang/ru.dart';
@@ -63,29 +64,35 @@ class _TermOfUseState extends State<TermOfUse> {
                       );
                     }
 
-                    return Scrollbar(
-                      child: MarkdownWidget(
-                        data: snapshot.data ?? '',
-                        shrinkWrap: true,
-                        config: MarkdownConfig(
-                          configs: [
-                            const PreConfig(),
-                            const PConfig(
-                              textStyle: TextStyle(fontSize: 14.0, height: 1.5),
-                            ),
-                            const H1Config(
-                              style: TextStyle(
-                                fontSize: 18.0,
-                                fontWeight: FontWeight.bold,
+                    // Ссылки-картинки markdown_widget рисует через InkWell из flutter/material.dart.
+                    return LegacyMaterial(
+                      child: Scrollbar(
+                        child: MarkdownWidget(
+                          data: snapshot.data ?? '',
+                          shrinkWrap: true,
+                          config: MarkdownConfig(
+                            configs: [
+                              const PreConfig(),
+                              const PConfig(
+                                textStyle: TextStyle(
+                                  fontSize: 14.0,
+                                  height: 1.5,
+                                ),
                               ),
-                            ),
-                            const H2Config(
-                              style: TextStyle(
-                                fontSize: 16.0,
-                                fontWeight: FontWeight.bold,
+                              const H1Config(
+                                style: TextStyle(
+                                  fontSize: 18.0,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
-                            ),
-                          ],
+                              const H2Config(
+                                style: TextStyle(
+                                  fontSize: 16.0,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     );

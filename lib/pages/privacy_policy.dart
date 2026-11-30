@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:markdown_widget/markdown_widget.dart';
+import 'package:oil_gid/includes/legacy_material.dart';
 import 'package:oil_gid/core/api/app_api.dart';
 import 'package:oil_gid/includes/main_app_bar.dart';
 import 'package:oil_gid/lang/ru.dart';
@@ -56,7 +57,10 @@ class _PrivacyPolicyState extends State<PrivacyPolicy> {
                       );
                     }
 
-                    return MarkdownWidget(data: snapshot.data ?? '');
+                    // Ссылки-картинки markdown_widget рисует через InkWell из flutter/material.dart.
+                    return LegacyMaterial(
+                      child: MarkdownWidget(data: snapshot.data ?? ''),
+                    );
                   },
                 ),
               ),

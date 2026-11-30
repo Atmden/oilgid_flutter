@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const appBgColor = Color.fromARGB(255, 44, 58, 77);
 const mainMenuIconColor = Colors.white;

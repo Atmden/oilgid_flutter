@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:oil_gid/features/shops/domain/entities/shop.dart';
 import 'package:yandex_mapkit/yandex_mapkit.dart';
 

@@ -7,7 +7,7 @@
 
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -74,6 +74,7 @@ Widget _app({required Widget home, GlobalKey<NavigatorState>? navigatorKey}) {
       navigatorKey: navigatorKey,
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
+      builder: legacyMaterialBridge,
       home: home,
     ),
   );

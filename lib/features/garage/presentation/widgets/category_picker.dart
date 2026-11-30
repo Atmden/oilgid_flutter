@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oil_gid/features/garage/domain/entities/expense_category.dart';
 import 'package:oil_gid/features/garage/presentation/providers/expense_categories_provider.dart';

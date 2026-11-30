@@ -1,5 +1,5 @@
 import 'package:oil_gid/model/menu.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SliderMenu extends StatelessWidget {
   final Function(String)? onItemClick;

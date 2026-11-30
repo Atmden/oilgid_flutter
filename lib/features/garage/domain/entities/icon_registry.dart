@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const Map<String, IconData> iconRegistry = {
   'local_gas_station': Icons.local_gas_station,

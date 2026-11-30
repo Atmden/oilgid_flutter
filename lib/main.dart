@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oil_gid/pages/blog.dart';
 import 'package:oil_gid/pages/car_history_selected.dart';
@@ -371,6 +371,7 @@ class _MyAppState extends State<MyApp> {
           FirebaseAnalyticsObserver(analytics: widget.analytics!),
       ],
       theme: buildAppTheme(),
+      builder: legacyMaterialBridge,
       home: UpgradeAlert(
         upgrader: Upgrader(
           durationUntilAlertAgain: const Duration(days: 1),

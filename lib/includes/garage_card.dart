@@ -1,5 +1,5 @@
 import 'dart:math';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:oil_gid/themes/app_colors.dart';
 
 class GarageCard extends StatefulWidget {
