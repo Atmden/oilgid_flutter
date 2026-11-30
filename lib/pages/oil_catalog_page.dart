@@ -270,8 +270,21 @@ class _OilCatalogPageState extends ConsumerState<OilCatalogPage> {
     Navigator.pushNamed(
       context,
       '/oil_details',
-      arguments: OilDetailsInput.fromItem(item),
+      arguments: OilDetailsInput.fromItem(
+        item,
+        highlightApprovalIds: _selectedApprovalIds(),
+      ),
     );
+  }
+
+  /// Допуски из фильтра, которые карточка масла умеет подсветить.
+  Map<String, Set<int>> _selectedApprovalIds() {
+    const approvalFacetKeys = ['acea', 'api', 'oem', 'ilsac'];
+    return {
+      for (final key in approvalFacetKeys)
+        if (_filterState.selectedFacetIds[key]?.isNotEmpty ?? false)
+          key: _filterState.selectedFacetIds[key]!.toSet(),
+    };
   }
 
   Future<void> _applyFilters(CatalogFilterState nextState) async {

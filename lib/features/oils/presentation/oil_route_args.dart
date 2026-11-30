@@ -53,14 +53,46 @@ class OilDetailsInput {
   final String? description;
   final int? shopId;
 
-  const OilDetailsInput._({this.item, this.oilId, this.volume, this.description, this.shopId});
+  /// Допуски, выбранные в фильтре каталога: ключ фасета (acea/api/oem/ilsac) → id.
+  /// В карточке масла они подсвечиваются.
+  final Map<String, Set<int>> highlightApprovalIds;
 
-  factory OilDetailsInput.fromItem(OilItem item, {String volume = '', String description = '', int? shopId}) {
-    return OilDetailsInput._(item: item, oilId: item.id, volume: volume, description: description, shopId: shopId,);
+  const OilDetailsInput._({
+    this.item,
+    this.oilId,
+    this.volume,
+    this.description,
+    this.shopId,
+    this.highlightApprovalIds = const {},
+  });
+
+  factory OilDetailsInput.fromItem(
+    OilItem item, {
+    String volume = '',
+    String description = '',
+    int? shopId,
+    Map<String, Set<int>> highlightApprovalIds = const {},
+  }) {
+    return OilDetailsInput._(
+      item: item,
+      oilId: item.id,
+      volume: volume,
+      description: description,
+      shopId: shopId,
+      highlightApprovalIds: highlightApprovalIds,
+    );
   }
 
-  factory OilDetailsInput.fromId(int oilId, {String volume = '', String description = ''}) {
-    return OilDetailsInput._(oilId: oilId, volume: volume, description: description,);
+  factory OilDetailsInput.fromId(
+    int oilId, {
+    String volume = '',
+    String description = '',
+  }) {
+    return OilDetailsInput._(
+      oilId: oilId,
+      volume: volume,
+      description: description,
+    );
   }
 
   int? get resolvedOilId => oilId ?? item?.id;

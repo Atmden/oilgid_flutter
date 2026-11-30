@@ -6,7 +6,15 @@ class ApprovalsGroup extends StatelessWidget {
   final String title;
   final List<OilApproval> values;
 
-  const ApprovalsGroup({super.key, required this.title, required this.values});
+  /// id допусков, выбранных в фильтре каталога: выделяются на своём месте.
+  final Set<int> highlightedIds;
+
+  const ApprovalsGroup({
+    super.key,
+    required this.title,
+    required this.values,
+    this.highlightedIds = const {},
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -27,24 +35,58 @@ class ApprovalsGroup extends StatelessWidget {
             children: values
                 .where((item) => item.title.isNotEmpty)
                 .map(
-                  (item) => Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: Text(
-                      item.title,
-                      style: const TextStyle(fontSize: 12),
-                    ),
+                  (item) => _ApprovalChip(
+                    title: item.title,
+                    highlighted: highlightedIds.contains(item.id),
                   ),
                 )
                 .toList(),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ApprovalChip extends StatelessWidget {
+  final String title;
+  final bool highlighted;
+
+  const _ApprovalChip({required this.title, required this.highlighted});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: highlighted
+            ? AppColors.accent.withValues(alpha: 0.15)
+            : Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: highlighted ? AppColors.accentDark : AppColors.border,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: Text(
+              title,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: highlighted ? FontWeight.w700 : null,
+              ),
+            ),
+          ),
+          if (highlighted) ...[
+            const SizedBox(width: 4),
+            const Icon(
+              Icons.check_circle,
+              size: 14,
+              color: AppColors.accentDark,
+            ),
+          ],
         ],
       ),
     );

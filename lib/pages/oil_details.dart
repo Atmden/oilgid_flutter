@@ -40,6 +40,7 @@ class _OilDetailsPageState extends State<OilDetailsPage> {
   int? _shopId;
   String _volume = '';
   String _description = '';
+  Map<String, Set<int>> _highlightApprovalIds = const {};
   Future<List<Shop>>? _shopsFuture;
   Future<OilItem>? _detailsFuture;
   final _shopRepository = ShopRepositoryImpl(AppApi().shopModelApi);
@@ -58,6 +59,7 @@ class _OilDetailsPageState extends State<OilDetailsPage> {
       _shopId = args.shopId;
       _volume = args.volume ?? '';
       _description = args.description ?? '';
+      _highlightApprovalIds = args.highlightApprovalIds;
     } else if (args is OilDetailsArgs) {
       _item = args.item;
       _oilId = args.item.id;
@@ -255,21 +257,29 @@ class _OilDetailsPageState extends State<OilDetailsPage> {
                     ApprovalsGroup(
                       title: 'ACEA',
                       values: item.specification!.aceas,
+                      highlightedIds:
+                          _highlightApprovalIds['acea'] ?? const {},
                     ),
                   if (item.specification != null)
                     ApprovalsGroup(
                       title: 'API',
                       values: item.specification!.apis,
+                      highlightedIds:
+                          _highlightApprovalIds['api'] ?? const {},
                     ),
                   if (item.specification != null)
                     ApprovalsGroup(
                       title: 'Допуски и спецификации',
                       values: item.specification!.oemApprovals,
+                      highlightedIds:
+                          _highlightApprovalIds['oem'] ?? const {},
                     ),
                   if (item.specification != null)
                     ApprovalsGroup(
                       title: 'ILSAC',
                       values: item.specification!.ilsacs,
+                      highlightedIds:
+                          _highlightApprovalIds['ilsac'] ?? const {},
                     ),
                 ],
               ),
