@@ -344,11 +344,6 @@ class _OilTypeTile extends StatelessWidget {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              const Spacer(),
-              Text(
-                'Вариантов: ${type.items.length}',
-                style: const TextStyle(fontSize: 12, color: Colors.black54),
-              ),
             ],
           ),
         ),
