@@ -50,7 +50,7 @@ class CarConfigurationDropdown extends ConsumerWidget {
         searchFieldProps: TextFieldProps(
           decoration: InputDecoration(
             border: UnderlineInputBorder(),
-            hintText: 'Введите конфигурацию для поиска',
+            hintText: 'Введите кузов для поиска',
             hintStyle: TextStyle(color: Colors.grey),
             filled: true,
             fillColor: Colors.white,
@@ -66,7 +66,7 @@ class CarConfigurationDropdown extends ConsumerWidget {
         ),
       ),
       decoratorProps: const DropDownDecoratorProps(
-        decoration: InputDecoration(labelText: 'Конфигурация автомобиля'),
+        decoration: InputDecoration(labelText: 'Кузов'),
       ),
       onChanged: onChanged,
     );

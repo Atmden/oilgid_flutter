@@ -235,7 +235,7 @@ class _GarageCarPageState extends State<GarageCarPage> {
                 _InfoRow(label: 'Год', value: '${car.year}'),
               if (car.modification != null) ...[
                 _InfoRow(
-                  label: 'Модификация',
+                  label: 'Объём двигателя и КПП',
                   value: car.modification!.name,
                 ),
                 if (car.modification!.generation != null)

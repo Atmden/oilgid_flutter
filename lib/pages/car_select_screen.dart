@@ -1,8 +1,11 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:oil_gid/features/car_marks/domain/entities/car_mark.dart';
 import 'package:oil_gid/features/car_marks/presentation/widgets/car_mark_dropdown.dart';
+import 'package:oil_gid/features/car_modifications/presentation/providers/car_modification_provider.dart';
+import 'package:oil_gid/includes/attention_pulse.dart';
 import 'package:oil_gid/themes/app_colors.dart';
 
 import '../features/car_modifications/domain/entities/car_modification.dart';
@@ -14,20 +17,84 @@ import '../features/car_generations/presentation/widgets/car_generation_dropdown
 import '../features/car_configurations/presentation/widgets/car_configuration_dropdown.dart';
 import '../features/car_modifications/presentation/widgets/car_modification_dropdown.dart';
 
-class CarSelectScreen extends StatefulWidget {
+class CarSelectScreen extends ConsumerStatefulWidget {
   const CarSelectScreen({super.key});
 
   @override
-  State<CarSelectScreen> createState() => _CarSelectScreenState();
+  ConsumerState<CarSelectScreen> createState() => _CarSelectScreenState();
 }
 
-class _CarSelectScreenState extends State<CarSelectScreen> {
+class _CarSelectScreenState extends ConsumerState<CarSelectScreen> {
   CarMark? selectedCarMark;
   CarModel? selectedCarModel;
   CarGeneration? selectedCarGeneration;
   CarConfiguration? selectedCarConfiguration;
   CarModification? selectedCarModification;
   bool loading = false;
+
+  static const _totalSteps = 5;
+
+  int get _filledSteps => [
+    selectedCarMark,
+    selectedCarModel,
+    selectedCarGeneration,
+    selectedCarConfiguration,
+    selectedCarModification,
+  ].where((v) => v != null).length;
+
+  /// Если у кузова единственный вариант двигателя — подставляем его сразу.
+  Future<void> _autoSelectSingleModification(
+    CarConfiguration configuration,
+  ) async {
+    try {
+      final items = await ref
+          .read(carModificationRepositoryProvider)
+          .getCarModifications(
+            markId: selectedCarMark!.id,
+            modelId: selectedCarModel!.id,
+            generationId: selectedCarGeneration!.id,
+            configurationId: configuration.id,
+            perPage: 2,
+          );
+      if (!mounted || items.length != 1) return;
+      if (selectedCarConfiguration?.id != configuration.id ||
+          selectedCarModification != null) {
+        return;
+      }
+      setState(() => selectedCarModification = items.first);
+    } catch (_) {
+      // Не удалось загрузить — пользователь выберет вручную.
+    }
+  }
+
+  Widget _buildStepIndicator() {
+    final filled = _filledSteps;
+    final done = filled == _totalSteps;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          done ? 'Всё выбрано' : 'Шаг ${filled + 1} из $_totalSteps',
+          style: const TextStyle(fontSize: 13, color: Colors.black54),
+        ),
+        const SizedBox(height: 6),
+        TweenAnimationBuilder<double>(
+          tween: Tween(end: filled / _totalSteps),
+          duration: const Duration(milliseconds: 350),
+          builder: (context, value, _) => ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: value,
+              minHeight: 6,
+              backgroundColor: Colors.black12,
+              color: AppColors.accent,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -38,11 +105,13 @@ class _CarSelectScreenState extends State<CarSelectScreen> {
         title: const Text('Выбор автомобиля'),
       ),
       body: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              _buildStepIndicator(),
+              const SizedBox(height: 16),
               // Фиксированное место под логотип: всегда есть в дереве, меняется только url
               Center(
                 child: Builder(
@@ -181,23 +250,44 @@ class _CarSelectScreenState extends State<CarSelectScreen> {
                       selectedCarConfiguration = configuration;
                       selectedCarModification = null;
                     });
+                    if (configuration != null) {
+                      _autoSelectSingleModification(configuration);
+                    }
                   },
                 ),
               const SizedBox(height: 16),
-              if (selectedCarConfiguration != null)
-                CarModificationDropdown(
-                  markId: selectedCarMark!.id,
-                  modelId: selectedCarModel!.id,
-                  generationId: selectedCarGeneration!.id,
-                  configurationId: selectedCarConfiguration!.id,
-                  value: selectedCarModification,
-                  onChanged: (modification) {
-                    setState(() {
-                      selectedCarModification = modification;
-                    });
-                  },
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 350),
+                transitionBuilder: (child, animation) => FadeTransition(
+                  opacity: animation,
+                  child: SizeTransition(
+                    sizeFactor: animation,
+                    alignment: Alignment.topCenter,
+                    child: child,
+                  ),
                 ),
-              const Spacer(),
+                child: selectedCarConfiguration == null
+                    ? const SizedBox(width: double.infinity)
+                    : AttentionPulse(
+                        key: ValueKey(selectedCarConfiguration!.id),
+                        active: selectedCarModification == null,
+                        hint:
+                            'Выберите объём двигателя и КПП, чтобы сохранить выбор',
+                        child: CarModificationDropdown(
+                          markId: selectedCarMark!.id,
+                          modelId: selectedCarModel!.id,
+                          generationId: selectedCarGeneration!.id,
+                          configurationId: selectedCarConfiguration!.id,
+                          value: selectedCarModification,
+                          onChanged: (modification) {
+                            setState(() {
+                              selectedCarModification = modification;
+                            });
+                          },
+                        ),
+                      ),
+              ),
+              const SizedBox(height: 24),
               if (selectedCarModification != null)
                 Center(
                   child: FilledButton(

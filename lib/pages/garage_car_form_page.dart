@@ -11,8 +11,10 @@ import 'package:oil_gid/features/car_marks/presentation/widgets/car_mark_dropdow
 import 'package:oil_gid/features/car_models/domain/entities/car_model.dart';
 import 'package:oil_gid/features/car_models/presentation/widgets/car_model_dropdown.dart';
 import 'package:oil_gid/features/car_modifications/domain/entities/car_modification.dart';
+import 'package:oil_gid/features/car_modifications/presentation/providers/car_modification_provider.dart';
 import 'package:oil_gid/features/car_modifications/presentation/widgets/car_modification_dropdown.dart';
 import 'package:oil_gid/features/garage/presentation/garage_route_args.dart';
+import 'package:oil_gid/includes/attention_pulse.dart';
 import 'package:oil_gid/themes/app_colors.dart';
 
 class GarageCarFormPage extends ConsumerStatefulWidget {
@@ -112,6 +114,30 @@ class _GarageCarFormPageState extends ConsumerState<GarageCarFormPage> {
     }
   }
 
+  /// Если у кузова единственный вариант двигателя — подставляем его сразу.
+  Future<void> _autoSelectSingleModification(
+    CarConfiguration configuration,
+  ) async {
+    try {
+      final items = await ref
+          .read(carModificationRepositoryProvider)
+          .getCarModifications(
+            markId: _mark!.id,
+            modelId: _carModel!.id,
+            generationId: _generation!.id,
+            configurationId: configuration.id,
+            perPage: 2,
+          );
+      if (!mounted || items.length != 1) return;
+      if (_configuration?.id != configuration.id || _modification != null) {
+        return;
+      }
+      setState(() => _modification = items.first);
+    } catch (_) {
+      // Не удалось загрузить — пользователь выберет вручную.
+    }
+  }
+
   Map<String, dynamic>? _buildPayload() {
     String brand;
     String model;
@@ -120,7 +146,7 @@ class _GarageCarFormPageState extends ConsumerState<GarageCarFormPage> {
 
     if (_fromCatalog) {
       if (_modification == null) {
-        setState(() => _error = 'Выберите модификацию из каталога.');
+        setState(() => _error = 'Выберите объём двигателя и КПП из каталога.');
         return null;
       }
       modificationId = _modification!.id;
@@ -250,21 +276,29 @@ class _GarageCarFormPageState extends ConsumerState<GarageCarFormPage> {
                     markId: _mark!.id,
                     modelId: _carModel!.id,
                     generationId: _generation!.id,
-                    onChanged: (c) => setState(() {
-                      _configuration = c;
-                      _modification = null;
-                    }),
+                    onChanged: (c) {
+                      setState(() {
+                        _configuration = c;
+                        _modification = null;
+                      });
+                      if (c != null) _autoSelectSingleModification(c);
+                    },
                   ),
                 ],
                 if (_configuration != null) ...[
                   const SizedBox(height: 12),
-                  CarModificationDropdown(
-                    value: _modification,
-                    markId: _mark!.id,
-                    modelId: _carModel!.id,
-                    generationId: _generation!.id,
-                    configurationId: _configuration!.id,
-                    onChanged: (mod) => setState(() => _modification = mod),
+                  AttentionPulse(
+                    key: ValueKey(_configuration!.id),
+                    active: _modification == null,
+                    hint: 'Выберите объём двигателя и КПП',
+                    child: CarModificationDropdown(
+                      value: _modification,
+                      markId: _mark!.id,
+                      modelId: _carModel!.id,
+                      generationId: _generation!.id,
+                      configurationId: _configuration!.id,
+                      onChanged: (mod) => setState(() => _modification = mod),
+                    ),
                   ),
                 ],
               ] else ...[

@@ -53,7 +53,7 @@ class CarModificationDropdown extends ConsumerWidget {
         searchFieldProps: TextFieldProps(
           decoration: InputDecoration(
             border: UnderlineInputBorder(),
-            hintText: 'Введите модификацию для поиска',
+            hintText: 'Введите объём двигателя для поиска',
             hintStyle: TextStyle(color: Colors.grey),
             filled: true,
             fillColor: Colors.white,
@@ -69,7 +69,7 @@ class CarModificationDropdown extends ConsumerWidget {
         ),
       ),
       decoratorProps: const DropDownDecoratorProps(
-        decoration: InputDecoration(labelText: 'Модификация автомобиля'),
+        decoration: InputDecoration(labelText: 'Объём двигателя и КПП'),
       ),
       onChanged: onChanged,
     );
