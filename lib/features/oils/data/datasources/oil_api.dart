@@ -1,7 +1,9 @@
 import 'package:dio/dio.dart';
 import '../../../../core/api/endpoints.dart';
+import '../../domain/entities/oil_group.dart';
 import '../../domain/entities/oil_item.dart';
 import '../../domain/entities/oil_type.dart';
+import '../models/oil_group_model.dart';
 import '../models/oil_item_model.dart';
 import '../models/oil_type_model.dart';
 
@@ -235,6 +237,26 @@ class OilApi {
     final bool hasMore = currentPage < lastPage;
 
     return OilCatalogResult(items: items, hasMore: hasMore);
+  }
+
+  /// Группы каталога (бренды или вязкости) с теми же фильтрами и поиском, что у [getOilsCatalog].
+  /// Масла группы — [getOilsCatalog] с фасетом группы, заменённым на её id.
+  Future<List<OilGroup>> getOilsCatalogGroups({
+    required OilGroupBy by,
+    Map<String, List<int>>? selectedFacetIds,
+    String? search,
+  }) async {
+    final queryParams = <String, dynamic>{'by': by.apiValue};
+    _appendSelectedFacetIds(queryParams, selectedFacetIds);
+    _appendSearch(queryParams, search);
+
+    final response = await dio.get(
+      Endpoints.oilsCatalogGroups,
+      queryParameters: queryParams,
+    );
+
+    final data = response.data;
+    return OilGroupModel.fromJsonList(data is Map ? data['data'] : null);
   }
 
   Future<CatalogFacetsResult> getCatalogFacets({
