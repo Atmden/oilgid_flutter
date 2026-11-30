@@ -25,7 +25,7 @@ class _HomePageState extends State<HomePage> {
         actions: const [NotificationBell()],
       ),
       body: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: Column(
             children: const [

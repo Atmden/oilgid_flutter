@@ -307,7 +307,8 @@ class _CategoryFormSheetState extends State<_CategoryFormSheet> {
     final isEdit = widget.existing != null;
     final mq = MediaQuery.of(context);
     final keyboardHeight = mq.viewInsets.bottom;
-    final maxHeight = mq.size.height * 0.9;
+    // С открытой клавиатурой лист не должен заходить под статус-бар.
+    final maxHeight = (mq.size.height - mq.padding.top - keyboardHeight) * 0.9;
 
     return Padding(
       padding: EdgeInsets.only(bottom: keyboardHeight),
@@ -341,10 +342,12 @@ class _CategoryFormSheetState extends State<_CategoryFormSheet> {
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 4),
               Flexible(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  // Верхний отступ — место для плавающей подписи поля,
+                  // иначе её срезает граница прокрутки.
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
