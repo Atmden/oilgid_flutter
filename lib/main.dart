@@ -22,6 +22,7 @@ import 'package:oil_gid/pages/onboarding/location_permission_page.dart';
 import 'package:oil_gid/pages/onboarding/notification_permission_page.dart';
 import 'package:oil_gid/features/shops/presentation/shop_route_args.dart';
 import 'package:upgrader/upgrader.dart';
+import 'package:oil_gid/themes/app_theme.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'dart:async';
 import 'package:oil_gid/core/api/dio_client.dart';
@@ -369,11 +370,7 @@ class _MyAppState extends State<MyApp> {
         if (widget.analytics != null)
           FirebaseAnalyticsObserver(analytics: widget.analytics!),
       ],
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color.fromARGB(255, 4, 16, 20),
-        ),
-      ),
+      theme: buildAppTheme(),
       home: UpgradeAlert(
         upgrader: Upgrader(
           durationUntilAlertAgain: const Duration(days: 1),
